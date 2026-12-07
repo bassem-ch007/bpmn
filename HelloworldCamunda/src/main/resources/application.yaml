@@ -1,0 +1,21 @@
+server:
+  port: 8090   # 8080 et 8081 sont deja occupes sur ce poste (autres applications)
+
+spring:
+  datasource:
+    url: jdbc:h2:file:./camunda-h2-database;DB_CLOSE_ON_EXIT=FALSE
+
+camunda:
+  bpm:
+    # administrateur (equivalent de demo/demo dans la distribution Tomcat)
+    admin-user:
+      id: demo
+      password: demo
+      first-name: Demo
+      last-name: Demo
+    # les autorisations sont actives : John devra recevoir des permissions (cf. TP)
+    authorization:
+      enabled: true
+    filter:
+      create: Toutes les taches
+    history-level: full
