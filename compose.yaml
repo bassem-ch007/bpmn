@@ -1,0 +1,25 @@
+name: bpmn-tp2
+services:
+  helloworld:
+    build: ./HelloworldCamunda
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      SPRING_DATASOURCE_URL: jdbc:h2:file:/app/data/camunda-h2-database;DB_CLOSE_ON_EXIT=FALSE
+      TP2_MODE: mock
+      TP2_ADMIN_PASSWORD: ${TP2_ADMIN_PASSWORD:?Set the demo account password}
+      TP2_JOHN_PASSWORD: ${TP2_JOHN_PASSWORD:?Set the john account password}
+    ports:
+      - "127.0.0.1:8090:8090"
+    volumes:
+      - h2:/app/data
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--show-error", "--output", "/dev/null", "--max-time", "4", "http://127.0.0.1:8090/camunda/app/tasklist/default/"]
+      interval: 15s
+      timeout: 5s
+      start_period: 45s
+      retries: 4
+    stop_grace_period: 45s
+    restart: unless-stopped
+
+volumes:
+  h2:

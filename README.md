@@ -2,7 +2,52 @@
 
 The executable Spring Boot JAR hosts Camunda 7, its webapps and a file-backed H2 database. Use JDK 17 and Maven 3.6.3 or newer. The project uses Spring Boot 3.5.5 and Camunda 7.24.0. [Camunda compatibility table](https://docs.camunda.org/manual/7.24/user-guide/spring-boot-integration/version-compatibility/)
 
-## Build and run
+## Docker Compose on Windows and WSL
+
+Start Docker Desktop with the WSL 2 engine and enable integration for your Ubuntu distribution. In WSL, run the commands below from the repository root. `docker version` should show a server and `docker compose version` should report the Compose plugin.
+
+The existing checkout keeps both password exports in the ignored `HelloworldCamunda/.env.local`. Load them with the following command. For a fresh installation, use the two password prompts and the export command in the standalone instructions below.
+
+```bash
+source HelloworldCamunda/.env.local
+docker compose build
+```
+
+The multi-stage build runs `mvn clean verify` with JDK 17. The runtime image launches the JAR as an unprivileged user. Compose selects mock mode and stores H2 in the named volume `bpmn-tp2_h2`.
+
+**To import standalone history on the first deployment**, stop the standalone JVM with Ctrl+C or SIGTERM and wait for it to exit. Before starting the Compose service, copy the closed database into the empty volume. Run this once. The final link operation protects an existing destination database.
+
+```bash
+docker compose run --rm -T --no-deps --entrypoint sh helloworld -ec '
+  cd /app/data
+  tmp=$(mktemp .import-XXXXXX)
+  trap "rm -f -- $tmp" EXIT
+  cat > "$tmp"
+  test -s "$tmp"
+  ln "$tmp" camunda-h2-database.mv.db
+' < HelloworldCamunda/camunda-h2-database.mv.db
+```
+
+For a fresh database, skip the import. To start or update the service and inspect its health, run:
+
+```bash
+docker compose up -d --wait
+docker compose ps
+docker compose logs --tail=40 helloworld
+```
+
+The server listens on all container interfaces. Docker Desktop publishes port 8090 on host loopback so the URLs below work from a Windows browser. Check both webapps in Windows PowerShell:
+
+```powershell
+'cockpit','tasklist' | ForEach-Object {
+    $url = "http://localhost:8090/camunda/app/$_/default/"
+    (Invoke-WebRequest -UseBasicParsing $url).StatusCode
+}
+```
+
+Use `docker compose down` to stop and remove the container while retaining the named volume. The `-v` option deletes that volume and its process history.
+
+## Standalone build and run
 
 From the repository root, run the following in Bash. Maven downloads dependencies on the first build. The tests start their own HTTP server on a random port and use in-memory H2.
 
