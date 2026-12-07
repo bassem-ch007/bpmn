@@ -24,3 +24,9 @@ application-local.yaml
 # OS
 .DS_Store
 Thumbs.db
+
+# Embedded H2 files
+*.mv.db
+*.trace.db
+*.lock.db
+*.temp.db

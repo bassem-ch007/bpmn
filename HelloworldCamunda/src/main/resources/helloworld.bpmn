@@ -22,9 +22,7 @@
       <bpmn:extensionElements>
         <camunda:connector>
           <camunda:inputOutput>
-            <camunda:inputParameter name="url">
-              <camunda:script scriptFormat="JavaScript">var ville=execution.getVariable("ville"); 'http://api.openweathermap.org/data/2.5/weather?APPID=17db59488cadcad345211c36304a9266&amp;q='+encodeURIComponent(ville);</camunda:script>
-            </camunda:inputParameter>
+            <camunda:inputParameter name="url">${weatherServices.weatherUrl(execution)}</camunda:inputParameter>
             <camunda:inputParameter name="method">GET</camunda:inputParameter>
             <camunda:inputParameter name="headers">
               <camunda:map>
@@ -32,9 +30,7 @@
                 <camunda:entry key="content-type">application/json</camunda:entry>
               </camunda:map>
             </camunda:inputParameter>
-            <camunda:outputParameter name="WsResponse">
-              <camunda:script scriptFormat="JavaScript">S(response).prop("main").prop("temp").numberValue();</camunda:script>
-            </camunda:outputParameter>
+            <camunda:outputParameter name="WsResponse">${weatherServices.kelvin(statusCode, response)}</camunda:outputParameter>
           </camunda:inputOutput>
           <camunda:connectorId>http-connector</camunda:connectorId>
         </camunda:connector>
@@ -47,13 +43,9 @@
       <bpmn:extensionElements>
         <camunda:connector>
           <camunda:inputOutput>
-            <camunda:inputParameter name="url">
-              <camunda:script scriptFormat="JavaScript">var kelvin=execution.getVariable("WsResponse"); 'https://api.mathjs.org/v4/?expr='+encodeURIComponent('round(number('+kelvin+' K, degC), 2)');</camunda:script>
-            </camunda:inputParameter>
+            <camunda:inputParameter name="url">${weatherServices.conversionUrl(execution)}</camunda:inputParameter>
             <camunda:inputParameter name="method">GET</camunda:inputParameter>
-            <camunda:outputParameter name="TempCelsius">
-              <camunda:script scriptFormat="JavaScript">response.trim();</camunda:script>
-            </camunda:outputParameter>
+            <camunda:outputParameter name="TempCelsius">${weatherServices.celsius(statusCode, response)}</camunda:outputParameter>
           </camunda:inputOutput>
           <camunda:connectorId>http-connector</camunda:connectorId>
         </camunda:connector>

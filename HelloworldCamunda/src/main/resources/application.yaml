@@ -1,5 +1,6 @@
 server:
-  port: 8090   # 8080 et 8081 sont deja occupes sur ce poste (autres applications)
+  address: 127.0.0.1
+  port: 8090
 
 spring:
   datasource:
@@ -7,15 +8,17 @@ spring:
 
 camunda:
   bpm:
-    # administrateur (equivalent de demo/demo dans la distribution Tomcat)
     admin-user:
       id: demo
-      password: demo
+      password: ${TP2_ADMIN_PASSWORD}
       first-name: Demo
       last-name: Demo
-    # les autorisations sont actives : John devra recevoir des permissions (cf. TP)
     authorization:
       enabled: true
     filter:
       create: Toutes les taches
     history-level: full
+
+tp2:
+  mode: ${TP2_MODE:mock}
+  john-password: ${TP2_JOHN_PASSWORD}
